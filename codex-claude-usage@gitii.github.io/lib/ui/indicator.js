@@ -199,7 +199,7 @@ export const UsageIndicator = GObject.registerClass({
         settingsItem.connect('activate', () => onSettings());
         this.menu.addMenuItem(settingsItem);
 
-        this._settingsIds = ['show-codex', 'show-claude', 'show-opencode-go', 'display-mode', 'show-icon',
+        this._settingsIds = ['show-codex', 'show-claude', 'show-agy', 'show-opencode-go', 'display-mode', 'show-icon',
             'percent-mode', 'panel-window', 'show-model-windows'].map(key =>
             this._settings.connect(`changed::${key}`, () => this._applySettings()));
         this._applySettings();
@@ -237,6 +237,12 @@ export const UsageIndicator = GObject.registerClass({
 
     setLoading(id) {
         this._sections.get(id)?.setLoading();
+    }
+
+    clearUsage(id) {
+        this._usage.delete(id);
+        this._sections.get(id)?.setUsage({state: STATE_OK, windows: []});
+        this._syncCountdown();
     }
 
     setRefreshing(refreshing) {

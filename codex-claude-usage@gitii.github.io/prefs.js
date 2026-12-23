@@ -123,6 +123,8 @@ export default class CodexClaudeUsagePreferences extends ExtensionPreferences {
         });
         page.add(providers);
         addSwitchRow(providers, settings, 'show-codex', 'Codex', 'Show ChatGPT / Codex plan usage');
+        addSwitchRow(providers, settings, 'show-agy', 'Antigravity CLI',
+            'Run “agy usage --json” on refresh. Sign in with “agy login”.');
         addSwitchRow(providers, settings, 'show-claude', 'Claude Code', 'Show Claude Code plan usage');
         addGoPreferences(page, settings);
 

@@ -13,11 +13,12 @@ import {FileWatcher} from './lib/credentials.js';
 import {UsageIndicator, addToPanel} from './lib/ui/indicator.js';
 import * as Codex from './lib/providers/codex.js';
 import * as Claude from './lib/providers/claude.js';
+import * as Agy from './lib/providers/agy.js';
 import * as Go from './lib/providers/opencode-go.js';
 import {RefreshSlot} from './lib/refresh-slot.js';
 import {STATE_ERROR, errorUsage} from './lib/usage.js';
 
-const PROVIDERS = [Codex, Claude, Go];
+const PROVIDERS = [Codex, Claude, Agy, Go];
 
 export default class CodexClaudeUsageExtension extends Extension {
     enable() {
@@ -27,6 +28,7 @@ export default class CodexClaudeUsageExtension extends Extension {
         this._inFlight = new Set();
         this._generation = (this._generation ?? 0) + 1;
         this._goCancellable = new Gio.Cancellable();
+        this._agyCancellable = new Gio.Cancellable();
         this._goSlot = new RefreshSlot(
             async () => {
                 const generation = this._generation;
@@ -59,6 +61,14 @@ export default class CodexClaudeUsageExtension extends Extension {
             this._settings.connect('changed::proxy-url', () => this._recreateHttp()),
             this._settings.connect('changed::show-codex', () => this._refreshAll()),
             this._settings.connect('changed::show-claude', () => this._refreshAll()),
+            this._settings.connect('changed::show-agy', () => {
+                if (this._indicator.isProviderEnabled(Agy.ID))
+                    this._refreshProvider(Agy).catch(e => console.error(e));
+                else {
+                    this._agyCancellable.cancel();
+                    this._indicator.clearUsage(Agy.ID);
+                }
+            }),
             this._settings.connect('changed::show-opencode-go', () => this._goChanged()),
             this._settings.connect('changed::opencode-go-key-revision', () => this._goChanged()),
         ];
@@ -75,6 +85,7 @@ export default class CodexClaudeUsageExtension extends Extension {
 
     disable() {
         this._generation++;
+        this._agyCancellable?.cancel();
         this._goSlot?.destroy();
         this._goSlot = null;
         this._goCancellable?.cancel();
@@ -148,7 +159,12 @@ export default class CodexClaudeUsageExtension extends Extension {
 
         let usage;
         try {
-            usage = await provider.fetchUsage(this._http, this._settings);
+            if (provider.ID === Agy.ID) {
+                this._agyCancellable = new Gio.Cancellable();
+                usage = await Agy.fetchUsage(this._agyCancellable);
+            } else {
+                usage = await provider.fetchUsage(this._http, this._settings);
+            }
         } catch (e) {
             usage = errorUsage(STATE_ERROR, e.message);
             console.warn(`codex-claude-usage: ${provider.ID}: ${e.message}`);
@@ -159,7 +175,12 @@ export default class CodexClaudeUsageExtension extends Extension {
             return;
 
         this._inFlight.delete(provider.ID);
-        this._indicator.setUsage(provider.ID, usage);
+        if (provider.ID === Agy.ID && this._agyCancellable.is_cancelled()) {
+            if (this._indicator.isProviderEnabled(Agy.ID))
+                return this._refreshProvider(Agy);
+        } else {
+            this._indicator.setUsage(provider.ID, usage);
+        }
         this._indicator.setRefreshing(this._inFlight.size > 0);
     }
 }

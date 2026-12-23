@@ -14,6 +14,7 @@ import * as Claude from '../codex-claude-usage@gitii.github.io/lib/providers/cla
 import * as Go from '../codex-claude-usage@gitii.github.io/lib/providers/opencode-go.js';
 import {SecretStoreError} from '../codex-claude-usage@gitii.github.io/lib/secret-store.js';
 import {panelWindows, menuWindows} from '../codex-claude-usage@gitii.github.io/lib/usage.js';
+import {testAgy} from './agy.js';
 import {testGoLifecycle} from './go-lifecycle.js';
 
 const [base, scenario] = ARGV;
@@ -44,6 +45,7 @@ let failed = false;
     try {
         print(`Scenario: ${scenario}`);
         if (scenario === 'normal') {
+            await testAgy(expect);
             await testGoLifecycle(expect);
             for (const payload of [null, {}, {usage: {}}, {usage: {rolling: {percent: NaN}}},
                 {usage: {rolling: {percent: 1}, weekly: {percent: 'bad'}}}]) {

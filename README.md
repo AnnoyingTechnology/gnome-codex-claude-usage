@@ -1,7 +1,7 @@
 # Codex & Claude Usage — GNOME Shell extension
 
 A top-bar indicator for **GNOME Shell 46 to 51** that shows how much of your
-**Codex (ChatGPT)**, **Claude Code** and **OpenCode Go** quota you have used,
+**Codex (ChatGPT)**, **Claude Code**, **Antigravity CLI** and **OpenCode Go** quota you have used,
 with two stacked panel rows and a detailed dropdown. Go also reports monthly
 quota; plan and account details are shown only when supplied by a provider.
 
@@ -50,6 +50,8 @@ an explicitly saved API key in your desktop keyring instead.
 - For Claude: [Claude Code](https://docs.anthropic.com/en/docs/claude-code)
   logged in with a Claude subscription. Tokens are read from
   `$CLAUDE_CONFIG_DIR/.credentials.json` or `~/.claude/.credentials.json`.
+- For Antigravity: sign in with `agy login` and check that `agy usage --json`
+  reports quotas. GNOME Shell must find `agy` in its PATH or in `~/.local/bin`.
 - For OpenCode Go: a Go API key saved in extension preferences, libsecret
   introspection and a running desktop Secret Service/keyring. No OpenCode CLI
   installation or credential discovery is needed.
@@ -119,6 +121,7 @@ Open them from the dropdown ("Settings…") or with
 | Setting | Values | Default |
 | --- | --- | --- |
 | Codex / Claude Code | on/off per provider | both on |
+| Antigravity CLI | on/off | off |
 | Show OpenCode Go | on/off | off |
 | Display mode | percentage, progress bar, both | percentage |
 | Percentages show | used, remaining | used |
@@ -127,6 +130,17 @@ Open them from the dropdown ("Settings…") or with
 | Per-model windows | on/off | on |
 | Refresh interval | 30 to 3600 s | 180 s |
 | Proxy URL | e.g. `http://localhost:3128` | system default |
+
+### Antigravity CLI
+
+When enabled, the extension runs `agy usage --json` on each refresh with a
+20-second timeout. The CLI handles authentication and networking using its
+own configuration. The extension's proxy setting does not apply to agy.
+
+The panel shows Gemini's active 5-hour and weekly limits, falling back to
+the first available group if Gemini is absent. Enable per-model windows to
+see other groups such as Claude and GPT in the dropdown. Disabled limits
+are omitted. An exhausted secondary group does not mark Gemini as exhausted.
 
 ### OpenCode Go key setup
 
@@ -308,4 +322,4 @@ the trademarks belong to Anthropic and OpenAI respectively. The official
 OpenCode square marks are supplied unmodified from https://opencode.ai/brand;
 that page supplies no explicit asset license. See `icons/OPENCODE-NOTICE.md`
 in the extension for provenance. Not affiliated with, funded by or endorsed by
-OpenAI, Anthropic or OpenCode.
+OpenAI, Anthropic, Google or OpenCode.

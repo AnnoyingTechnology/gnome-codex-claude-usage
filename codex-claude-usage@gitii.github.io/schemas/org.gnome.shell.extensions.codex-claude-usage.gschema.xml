@@ -27,6 +27,10 @@
       <summary>Show Claude usage</summary>
       <description>Whether to show the Claude Code provider in the panel and menu.</description>
     </key>
+    <key name="show-agy" type="b">
+      <default>false</default>
+      <summary>Show Antigravity CLI usage</summary>
+    </key>
     <key name="show-opencode-go" type="b">
       <default>false</default>
       <summary>Show OpenCode Go usage</summary>
